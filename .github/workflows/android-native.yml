@@ -15,6 +15,7 @@ on:
     paths:
       - "android/**"
       - "scripts/run_android_native.py"
+      - "scripts/native_summary.py"
       - "scripts/release_stage.py"
       - ".github/workflows/android-native.yml"
   push:
@@ -22,6 +23,7 @@ on:
     paths:
       - "android/**"
       - "scripts/run_android_native.py"
+      - "scripts/native_summary.py"
       - "scripts/release_stage.py"
       - ".github/workflows/android-native.yml"
 
@@ -35,9 +37,6 @@ concurrency:
 jobs:
   native-audio:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: read
     timeout-minutes: 35
     outputs:
       source_sha: ${{ steps.source.outputs.sha }}
@@ -122,7 +121,8 @@ jobs:
           set -euo pipefail
           bash gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process --stacktrace
 
-      - name: Run strict native acceptance and retain failure evidence
+      - name: Run strict native acceptance
+        id: acceptance
         run: |
           xvfb-run -a --server-args='-screen 0 1280x720x24 -nolisten tcp' python3 scripts/run_android_native.py \
             --source-commit "${{ steps.source.outputs.sha }}" \
@@ -130,12 +130,9 @@ jobs:
             --adb "$ANDROID_HOME/platform-tools/adb" \
             --aapt2 "$ANDROID_HOME/build-tools/36.0.0/aapt2"
 
-      - name: Retain native diagnostics without Actions artifact storage
-        if: always() && steps.source.outputs.sha != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      - name: Summarize native checks without retaining files
+        if: always() && steps.source.outputs.sha != ''
         env:
-          GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
-        run: python3 scripts/release_stage.py native-report --scope native --source "$SOURCE_SHA" --directory out/android-native
-      - name: Explain fork diagnostic access
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
-        run: echo '::notice::Fork checks retain workflow logs; only same-repository runs can write diagnostic draft Releases.'
+          ACCEPTANCE_OUTCOME: ${{ steps.acceptance.outcome }}
+        run: python3 scripts/native_summary.py

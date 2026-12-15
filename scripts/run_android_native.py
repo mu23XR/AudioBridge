@@ -2,7 +2,7 @@
 """Strict debug-only acceptance on a newly owned official SDK emulator in CI.
 
 Uses only Python's standard library. Never selects a local phone or an existing
-emulator, and never restarts the shared ADB server. Logs survive failed tests.
+emulator, and never restarts the shared ADB server. Full logs stay on the runner.
 """
 
 from __future__ import annotations
@@ -135,9 +135,8 @@ def validate_instrumentation(output: str) -> dict[str, int]:
             code = int(line.partition(":")[2].strip())
             test = (bundle.get("class", ""), bundle.get("test", ""))
             if code not in (0, 1):
-                # Preserve the assertion's first line in the Actions log. Full
-                # stacks remain in diagnostics; do not require downloading a ZIP
-                # merely to distinguish queue loss from an invalid producer.
+                # Keep the assertion in the job log so a failed input can be
+                # distinguished from a playback loss without exporting logcat.
                 detail = bundle.get("stack", "").splitlines()
                 reason = f"; {detail[0][:2000]}" if detail else ""
                 raise RuntimeError(f"Instrumentation failed/skipped a test: {test}, status={code}{reason}")
@@ -190,7 +189,7 @@ class Acceptance:
         if binary and errors:
             (self.output / (label + "-stderr.txt")).write_bytes(errors)
         if required and code:
-            raise RuntimeError(f"{label} failed (exit={code}); see saved diagnostics")
+            raise RuntimeError(f"{label} failed (exit={code})")
         return data
 
     def adb(self, label: str, *arguments: str, timeout: int = 30,

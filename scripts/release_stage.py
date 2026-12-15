@@ -8,14 +8,13 @@ import re
 import shutil
 import sys
 import tempfile
-import zipfile
 
 sys.dont_write_bytecode = True
 import desktop_preview as github
 
 
 REPOSITORY = "mu23XR/AudioBridge"
-SCOPES = {"stable", "preview", "desktop", "native", "smoke"}
+SCOPES = {"stable", "preview", "desktop", "smoke"}
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,180}")
 NUMBER = re.compile(r"[1-9][0-9]{0,19}")
 SCHEMA = "audiobridge-release-stage-v1"
@@ -68,6 +67,7 @@ def find(identity, missing_ok=False):
 
 
 def prepare(identity):
+    require(identity["scope"] in SCOPES, "Unexpected staging scope")
     release = find(identity, missing_ok=True)
     if release is None:
         github.gh_ok("release", "create", tag(identity), "--repo", REPOSITORY,
@@ -177,7 +177,7 @@ def remove(identity):
 
 
 def prune_expired():
-    """Bound abandoned package staging to one day; retain diagnostics for 14."""
+    """Recover package transfers abandoned before their cleanup job could run."""
     now = datetime.now(timezone.utc)
     releases = []
     for page in range(1, 101):
@@ -189,6 +189,9 @@ def prune_expired():
         raise ValueError("Release pagination exceeded diagnostic retention bounds")
     for release in releases:
         if not (release.get("draft") and release.get("prerelease") and release.get("tag_name", "").startswith("ci-stage-")):
+            continue
+        if release["tag_name"].startswith("ci-stage-native-"):
+            # Old diagnostic drafts belong to retired workflows, never to package staging.
             continue
         identity = json.loads(release.get("body") or "null")
         require(isinstance(identity, dict) and set(identity) == {"schema", "repository", "scope", "source", "run"}
@@ -202,33 +205,10 @@ def prune_expired():
                 "Expired staging run/source differs")
         # Release.created_at can describe the target commit, not the workflow's
         # storage lifetime. Retention is measured from the authoritative run.
-        days = 14 if identity["scope"] == "native" else 1
-        if datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")) >= now - timedelta(days=days):
+        if datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")) >= now - timedelta(days=1):
             continue
         if run["status"] == "completed":
             remove(identity)
-
-
-def native_report(identity, directory):
-    require(identity["scope"] == "native", "Diagnostics require their own stage scope")
-    require(not directory.is_symlink(), "Native diagnostic root must not be a link")
-    if not directory.is_dir():
-        print("::notice::No native diagnostic files were produced; see the failed setup step.")
-        return
-    files = sorted(p for p in directory.rglob("*") if p.is_file())
-    require(files and len(files) <= 4096 and sum(p.stat().st_size for p in files) <= 128 * 1024 ** 2,
-            "Unexpected native diagnostic bounds")
-    require(not any(p.is_symlink() or p.suffix.lower() in {".apk", ".aab", ".jks", ".keystore"} for p in files),
-            "Native diagnostic export must not include packages, keys or links")
-    release = prepare(identity)
-    with tempfile.TemporaryDirectory(prefix="native-report-", dir=directory.parent) as temporary:
-        archive = Path(temporary) / "native-diagnostics.zip"
-        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as package:
-            for path in files:
-                package.write(path, path.relative_to(directory).as_posix())
-        upload(identity, "diagnostics", Path(temporary))
-    with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-        summary.write("\nNative diagnostics (retained 14 days): [run-bound draft Release](" + release["html_url"] + ").\n")
 
 
 def smoke(identity, root):
@@ -252,18 +232,14 @@ def smoke(identity, root):
 
 def finish(identity, outcome):
     require(outcome in {"success", "failure", "cancelled", "skipped"}, "Unknown workflow outcome")
-    if outcome == "success":
-        remove(identity)
-    elif find(identity, missing_ok=True) is not None:
-        # Preserve exact successful job outputs for GitHub's failed-job retry.
-        # The next prepare/report prunes this draft after one day, only once its
-        # owning run has ended. Published releases can never enter this path.
-        print("::notice::Failed-run draft staging retained for retry (one-day retention): " + tag(identity))
+    # A failed validation must not leave a private release in the owner's list.
+    # Rerun the full workflow so every producer supplies a fresh verified input.
+    remove(identity)
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("prepare", "upload", "download", "cleanup", "finish", "native-report", "smoke"))
+    parser.add_argument("command", choices=("prepare", "upload", "download", "cleanup", "finish", "smoke"))
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--scope", required=True, choices=sorted(SCOPES))
     parser.add_argument("--source", required=True)
@@ -274,7 +250,7 @@ def main():
     parser.add_argument("--outcome", default=os.environ.get("STAGE_OUTCOME", ""))
     args = parser.parse_args()
     identity = context(args.root, args.scope, args.source)
-    if args.command in {"prepare", "native-report", "smoke"}:
+    if args.command in {"prepare", "smoke"}:
         prune_expired()
     if args.command == "prepare":
         prepare(identity)
@@ -286,8 +262,6 @@ def main():
         remove(identity)
     elif args.command == "finish":
         finish(identity, args.outcome)
-    elif args.command == "native-report":
-        native_report(identity, args.directory)
     else:
         smoke(identity, args.root)
 

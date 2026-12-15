@@ -239,7 +239,7 @@ jobs:
         with:
           ref: ${{ needs.windows.outputs.source }}
           persist-credentials: false
-      - name: Remove verified PC staging or retain failed-job retry inputs briefly
+      - name: Remove this run's temporary transfer files on every outcome
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ needs.windows.outputs.source }}

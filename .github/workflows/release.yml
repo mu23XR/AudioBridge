@@ -7,6 +7,7 @@ on:
       - "docs/releases/2.0.1.md"
       - ".github/workflows/release.yml"
       - ".github/workflows/android-native.yml"
+      - "scripts/native_summary.py"
       - "scripts/stable_release.py"
       - "scripts/release_stage.py"
       - "scripts/preview_release.py"
@@ -196,8 +197,7 @@ jobs:
   native:
     needs: meta
     permissions:
-      contents: write
-      actions: read
+      contents: read
     uses: ./.github/workflows/android-native.yml
     with:
       source_ref: ${{ needs.meta.outputs.source }}
@@ -251,7 +251,7 @@ jobs:
         with:
           ref: ${{ needs.meta.outputs.source }}
           persist-credentials: false
-      - name: Remove verified staging or retain failed-job retry inputs briefly
+      - name: Remove this run's temporary transfer files on every outcome
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ needs.meta.outputs.source }}

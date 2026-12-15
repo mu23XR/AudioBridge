@@ -31,7 +31,8 @@ The older release-flow and publication snapshots below retain their dates.
 uploads with run/source-bound draft Release transfer. Test packages remain
 prereleases and stable packages remain stable/Latest, after their existing gates.
 Ordinary Windows validation no longer retains packages. Native diagnostics use
-their own retention-scoped drafts. Signing, package/source/provenance checks,
+[job summaries](work-items/release-diagnostics-20261215.md). Cleanup covers
+failed and cancelled transfers. Signing, package/source/provenance checks,
 download verification and all native test limits remain intact. Local Python
 regressions, workflow lint and full nonpublishing CI validation passed on0979.
 The stable request is disarmed so this maintenance change cannot republish2.0.1.

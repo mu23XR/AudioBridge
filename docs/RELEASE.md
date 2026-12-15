@@ -130,14 +130,15 @@ attempt-qualified filename/size/SHA-256 manifest. Consumers use that exact
 manifest, verify downloaded bytes and then run the existing package/provenance
 checks. Files are never clobbered, and published Releases cannot be staging.
 
-Successful validation/publication removes its transfer draft and any owned tag.
-Failed/cancelled runs retain their draft for failed-job retries; drafts older than
-one day become eligible for cleanup on the next staging/report operation, only
-after the owner run has ended. A retry after that cleanup must rerun all jobs.
-Native diagnostic ZIPs use a separate run-bound draft with a 14-day cleanup
-eligibility window. Fork checks retain workflow logs without Release writes.
-The strict native test commands, test counts and timing/loss limits are unchanged.
-No installation package or diagnostic ZIP is uploaded with `upload-artifact`.
+Cleanup removes the transfer draft and any owned tag after success, failure,
+cancellation or skipped publication. Rerun all jobs to regenerate inputs.
+If cleanup cannot run, the next staging operation checks for abandoned
+transfers older than one day and verifies the owning run has finished.
+
+Native tests use read-only access. The job summary identifies the tested
+commit and reports exact passing counts or bounded failure details. Raw
+diagnostics remain on the runner. Neither packages nor diagnostics are
+uploaded as Actions artifacts. Original timing and loss limits still apply.
 
 `release_stage.py smoke` exercises a small real upload/download/checksum/cleanup
 before stable builds. Unit regressions additionally reject wrong runs/sources,
