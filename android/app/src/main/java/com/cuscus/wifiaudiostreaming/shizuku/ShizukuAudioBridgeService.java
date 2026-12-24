@@ -754,28 +754,7 @@ public final class ShizukuAudioBridgeService extends IShizukuAudioBridge.Stub {
     ) throws Exception {
         StringBuilder failures = new StringBuilder();
 
-        // 1) Closest to the AudioPolicy example that scrcpy adopted:
-        // system Context + shell attribution + MEDIA-only rule.
-        try {
-            AudioRecord record = createAudioPolicyCapture(
-                    sampleRate,
-                    channels,
-                    keepPlayingOnDevice,
-                    new int[] { AudioAttributes.USAGE_MEDIA },
-                    true,
-                    true
-            );
-            activeCaptureMode = keepPlayingOnDevice
-                    ? "AudioPolicy system-shell LOOP_BACK_RENDER"
-                    : "AudioPolicy system-shell LOOP_BACK";
-            return record;
-        } catch (Throwable t) {
-            appendFailure(failures, "system-shell", t);
-            Log.w(TAG, "system-shell AudioPolicy capture failed", t);
-        }
-
-        // 2) Keep the broader MEDIA/GAME/UNKNOWN matching used by WFAS, but still
-        // use system Context. Some OEMs are happier with the broad mix.
+        // A successful MEDIA-only mix silently leaves game tracks on the speaker.
         try {
             AudioRecord record = createAudioPolicyCapture(
                     sampleRate,
@@ -790,12 +769,31 @@ public final class ShizukuAudioBridgeService extends IShizukuAudioBridge.Stub {
                     true
             );
             activeCaptureMode = keepPlayingOnDevice
-                    ? "AudioPolicy system-shell broad LOOP_BACK_RENDER"
-                    : "AudioPolicy system-shell broad LOOP_BACK";
+                    ? "AudioPolicy system-shell broad LOOP_BACK_RENDER usages=MEDIA,GAME,UNKNOWN"
+                    : "AudioPolicy system-shell broad LOOP_BACK usages=MEDIA,GAME,UNKNOWN";
             return record;
         } catch (Throwable t) {
             appendFailure(failures, "system-shell-broad", t);
             Log.w(TAG, "system-shell broad AudioPolicy capture failed", t);
+        }
+
+        // Some devices reject multi-usage rules. Keep both MEDIA-only fallbacks.
+        try {
+            AudioRecord record = createAudioPolicyCapture(
+                    sampleRate,
+                    channels,
+                    keepPlayingOnDevice,
+                    new int[] { AudioAttributes.USAGE_MEDIA },
+                    true,
+                    true
+            );
+            activeCaptureMode = keepPlayingOnDevice
+                    ? "AudioPolicy system-shell LOOP_BACK_RENDER usages=MEDIA"
+                    : "AudioPolicy system-shell LOOP_BACK usages=MEDIA";
+            return record;
+        } catch (Throwable t) {
+            appendFailure(failures, "system-shell", t);
+            Log.w(TAG, "system-shell AudioPolicy capture failed", t);
         }
 
         // 3) Last AudioPolicy attempt: shell-attributed app Context. Retained for
@@ -810,8 +808,8 @@ public final class ShizukuAudioBridgeService extends IShizukuAudioBridge.Stub {
                     false
             );
             activeCaptureMode = keepPlayingOnDevice
-                    ? "AudioPolicy app-shell LOOP_BACK_RENDER"
-                    : "AudioPolicy app-shell LOOP_BACK";
+                    ? "AudioPolicy app-shell LOOP_BACK_RENDER usages=MEDIA"
+                    : "AudioPolicy app-shell LOOP_BACK usages=MEDIA";
             return record;
         } catch (Throwable t) {
             appendFailure(failures, "app-shell", t);
