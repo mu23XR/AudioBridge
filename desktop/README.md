@@ -1,50 +1,16 @@
-# AudioBridge Desktop
+# AudioBridge for Windows
 
-AudioBridge Desktop is the PC side of the AudioBridge monorepo. It can send local system audio to Android/Desktop receivers or receive WFAS audio from another device.
+[Download](https://github.com/mu23XR/AudioBridge/releases/latest) · [中文连接指南](../README.md) · [English setup guide](../README_EN.md)
 
-Windows 10/11 x64 is the primary validated Desktop target for the current development phase.
+On Windows 10 or 11 x64, extract the entire ZIP and run `AudioBridge.exe`. Keep the `app` and `runtime` folders beside the executable.
 
-## Current capabilities
+- Choose **Receive** to listen to a phone, tablet or another PC through your Windows output device.
+- Choose **Send** to share Windows audio. On the other device, select your PC or enter its IP address and port.
+- Run `.\wfas.cmd --help` from the extracted folder for command-line options.
 
-- Desktop -> Android / Desktop WFAS streaming
-- Android -> Desktop playback
-- native system-audio capture where supported
-- automatic and manual discovery
-- unicast / multicast WFAS
-- RTP / HTTP / DLNA / Snapcast support
-- optional authentication and encryption
-- QR pairing through `audiobridge://pair?... `
-- system tray and CLI support
-- shared releases with the Android app
+## Build from source
 
-## Repository
-
-AudioBridge Desktop is maintained only inside:
-
-https://github.com/mu23XR/AudioBridge
-
-Releases:
-
-https://github.com/mu23XR/AudioBridge/releases
-
-Open work:
-
-https://github.com/mu23XR/AudioBridge/issues
-
-There is no separate upstream download site, donation page or independent Desktop release channel for AudioBridge.
-
-## Build
-
-Requires JDK 17 or newer.
-
-```bash
-git clone https://github.com/mu23XR/AudioBridge.git
-cd AudioBridge/desktop
-./gradlew check
-./gradlew createReleaseDistributable
-```
-
-Windows:
+With JDK 17 installed, run the following from the repository root in PowerShell.
 
 ```powershell
 cd desktop
@@ -52,23 +18,8 @@ cd desktop
 .\gradlew.bat createReleaseDistributable packagePortableArchives
 ```
 
-## Protocol
+The portable archives are in `desktop/build/packages/`.
 
-Desktop and Android share the root protocol specification:
+[WFAS protocol](../WFAS_PROTOCOL.md) · [Report an issue](https://github.com/mu23XR/AudioBridge/issues)
 
-[../WFAS_PROTOCOL.md](../WFAS_PROTOCOL.md)
-
-Wire-incompatible changes require coordinated changes on both platforms.
-
-## Project history
-
-Early Desktop code and design evolved from and referenced Marco Morosi's open-source WiFi Audio Streaming Desktop project. AudioBridge Desktop is now maintained as part of the independent AudioBridge repository and uses the repository's own release/update path.
-
-Required copyright/license notices and third-party attribution remain in source and license files.
-
-## License
-
-See:
-
-- [LICENSE.md](LICENSE.md)
-- [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
+Includes code from WiFi Audio Streaming Desktop by Marco Morosi. [EUPL 1.2](LICENSE.md) · [Third-party notices](THIRD_PARTY_LICENSES.md)

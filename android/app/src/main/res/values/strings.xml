@@ -52,7 +52,7 @@
     <string name="settings_item_buffer_size_title">Buffer Size</string>
     <string name="settings_item_buffer_size_desc">A smaller buffer reduces latency but may cause dropouts</string>
     <string name="settings_item_latency_title">Playback buffer (receiver)</string>
-    <string name="settings_item_latency_desc">Receiver-side playout buffer. Applies only when this device receives; never synced to the sender. Higher = steadier, more delay.</string>
+    <string name="settings_item_latency_desc">Only affects audio received on this device. A larger buffer can reduce dropouts but adds delay.</string>
     <string name="settings_latency_preset_title">Receiver latency mode</string>
     <string name="settings_latency_preset_desc">Choose adaptive (20–80 ms) or a manual value. Changes apply on the next connection.</string>
     <string name="settings_latency_manual">Manual</string>
@@ -122,18 +122,18 @@
     <string name="status_port_in_use">Error: Port already in use. Please try again.</string>
     <string name="status_client_error">Client error: %1$s</string>
     <string name="status_client_stopped">Client stopped.</string>
-    <string name="onboarding_welcome_title">Welcome to\nAudioBridge!</string>
-    <string name="onboarding_welcome_subtitle">Turn your phone into a WiFi speaker for your PC. To get started, you\'ll need the desktop software.</string>
-    <string name="onboarding_download_title">Download the Desktop Application</string>
+    <string name="onboarding_welcome_title">Welcome to AudioBridge</string>
+    <string name="onboarding_welcome_subtitle">Connect both devices to the same local network to share audio between your phone, tablet or PC.</string>
+    <string name="onboarding_download_title">Download for Windows</string>
     <string name="onboarding_download_link">Visit %1$s</string>
-    <string name="onboarding_features_title">Crystal clear audio, via WiFi</string>
-    <string name="onboarding_features_subtitle">Use your WiFi network to transmit or receive low-latency audio.</string>
-    <string name="onboarding_feature1_title">WiFi Speaker</string>
-    <string name="onboarding_feature1_desc">Listen to your PC\'s audio on your phone. The app automatically detects servers on your WiFi network.</string>
-    <string name="onboarding_feature2_title">WiFi Audio Source</string>
-    <string name="onboarding_feature2_desc">Stream music, games, or your voice from your phone to your PC over the WiFi network.</string>
-    <string name="onboarding_feature3_title">Control Over Your Network</string>
-    <string name="onboarding_feature3_desc">Optimize settings to adapt the stream to the strength of your WiFi network.</string>
+    <string name="onboarding_features_title">Where do you want to listen?</string>
+    <string name="onboarding_features_subtitle">Select Send on the device playing the audio and Receive on the other device.</string>
+    <string name="onboarding_feature1_title">Listen on your phone</string>
+    <string name="onboarding_feature1_desc">Start sending on your PC, then select it from the device list on your phone.</string>
+    <string name="onboarding_feature2_title">Use your PC headset</string>
+    <string name="onboarding_feature2_desc">Start Shizuku on your Android device, grant AudioBridge access and tap Send.</string>
+    <string name="onboarding_feature3_title">Adjust the delay</string>
+    <string name="onboarding_feature3_desc">Try adaptive buffering first. If the sound cuts out, increase the delay on the receiver.</string>
 
     <string name="skip">SKIP</string>
     <string name="next">NEXT</string>
@@ -220,10 +220,10 @@
     <string name="source_code_view_on_github">View on GitHub</string>
     <string name="app_version_label">Version</string>
     <string name="settings_group_license">License</string>
-    <string name="license_info_title">EUPL v1.2 - © Marco Morosi</string>
-    <string name="license_info_desc">This project is licensed under the European Union Public Licence v1.2. All intellectual property belongs to Marco Morosi. The licence grants you the right to use, study, modify and redistribute the software, even in modified form, provided you keep the same licence.</string>
-    <string name="license_read_full_title">Read the full EUPL v1.2 text</string>
-    <string name="license_read_full_desc">Opens eupl.eu in your browser</string>
+    <string name="license_info_title">EUPL v1.2</string>
+    <string name="license_info_desc">Includes code from WiFi Audio Streaming (© Marco Morosi).</string>
+    <string name="license_read_full_title">Read the full licence</string>
+    <string name="license_read_full_desc">Open eupl.eu in your browser</string>
     <string name="licenses_open_source">Open-source licenses</string>
     <string name="licenses_open_source_desc">Third-party software and their licenses</string>
     <string name="licenses_dialog_title">Open-source licenses</string>
@@ -232,7 +232,7 @@
     <string name="onboarding_protocols_subtitle">Five ways to send the same audio. Pick the one that fits what you already own.</string>
 
     <string name="onboarding_proto1_title">WFAS (Native)</string>
-    <string name="onboarding_proto1_desc">Requires the AudioBridge app on both devices. It offers the best synchronization, ideal for gaming and watching videos.</string>
+    <string name="onboarding_proto1_desc">Choose WFAS when both devices are running AudioBridge.</string>
 
     <string name="onboarding_proto2_title">RTP Stream</string>
     <string name="onboarding_proto2_desc">Stream to external media players like VLC, Kodi, or FFplay. Just save the SDP file from the app and open it with your favorite player.</string>
@@ -318,7 +318,7 @@
     <string name="mic_permission_required">Microphone permission is required.</string>
     <string name="mic_permission_why_button">Why?</string>
     <string name="mic_permission_explanation_title">Why is microphone permission needed?</string>
-    <string name="mic_permission_explanation_body">Microphone permission is required when the microphone is actually captured, and by the legacy MediaProjection internal-audio backend. The Shizuku internal-audio backend does not need microphone permission.</string>
+    <string name="mic_permission_explanation_body">Microphone access is needed for the microphone and for screen sharing. Shizuku can capture system audio without it.</string>
     <string name="server_audio_restart_hint">No audio on the other device? Try restarting this phone.</string>
 
     <string name="settings_group_automation">Automation &amp; Scripting</string>
@@ -416,10 +416,10 @@
     <string name="welcome_step_desktop_title">Get the desktop app</string>
     <string name="welcome_step_desktop_desc">Needed on the computer you want to pair with</string>
     <string name="welcome_privacy_title">Automatic update check</string>
-    <string name="welcome_privacy_desc">On every launch the app asks GitHub whether a newer version exists.</string>
-    <string name="welcome_privacy_detail">GitHub is a US company owned by Microsoft. Every request necessarily reveals your IP address to them, along with the time of the request. Nothing else is sent: no account, no identifier, no usage data. Turn this off and the app never contacts the network on its own — you can still check manually from Settings at any time.</string>
+    <string name="welcome_privacy_desc">Check GitHub for updates on startup.</string>
+    <string name="welcome_privacy_detail">GitHub receives your IP address and the time of the request. AudioBridge does not send account details, device IDs or usage data. You can always check manually in Settings.</string>
     <string name="welcome_privacy_on">On · checks at every launch</string>
-    <string name="welcome_privacy_off">Off · the app never contacts GitHub</string>
+    <string name="welcome_privacy_off">Off · Check manually</string>
     <string name="more_details">More details</string>
     <string name="less_details">Fewer details</string>
     <string name="multicast_locked_title">Multicast locked</string>
@@ -763,15 +763,15 @@
 
     <!-- Lab capture backend and language controls -->
     <string name="settings_item_capture_backend_title">Internal audio capture</string>
-    <string name="settings_item_capture_backend_desc">Choose the internal-audio capture engine. Shizuku is the default; screen sharing is a legacy compatibility option only.</string>
+    <string name="settings_item_capture_backend_desc">Use Shizuku by default or switch to screen sharing.</string>
     <string name="capture_backend_shizuku_short">Shizuku</string>
-    <string name="capture_backend_legacy_short">Legacy</string>
-    <string name="capture_backend_shizuku_desc">Uses Shizuku shell privileges. No MediaProjection or screen-sharing authorization. Android 13+ keeps playback on the source device.</string>
-    <string name="capture_backend_legacy_desc">Uses Android MediaProjection. Requires screen-sharing authorization and is kept only for compatibility.</string>
+    <string name="capture_backend_legacy_short">Screen sharing</string>
+    <string name="capture_backend_shizuku_desc">No screen sharing needed. Supported devices running Android 13 or later can also play audio locally.</string>
+    <string name="capture_backend_legacy_desc">Allow screen sharing when Android prompts you to start audio capture.</string>
     <string name="shizuku_backend_info_title">Shizuku is the default</string>
-    <string name="shizuku_backend_info_desc">Start Shizuku first. Internal audio never silently falls back to screen sharing.</string>
+    <string name="shizuku_backend_info_desc">Start Shizuku and grant AudioBridge access. To use screen sharing instead, select it in Settings.</string>
     <string name="settings_item_capture_buffer_title">Capture buffer</string>
-    <string name="settings_item_capture_buffer_desc">Requested AudioRecord buffer for microphone and legacy capture. Android may raise it to the device minimum.</string>
+    <string name="settings_item_capture_buffer_desc">For microphone and screen sharing. Android may raise this to the minimum your device supports.</string>
     <string name="settings_item_language_title">Language</string>
     <string name="settings_item_language_desc">Choose the app interface language.</string>
     <string name="language_system">System</string>
@@ -779,26 +779,26 @@
     <string name="language_chinese_desc">Use Simplified Chinese.</string>
     <string name="language_english_desc">Use English.</string>
     <string name="shizuku_requires_android_11">Shizuku audio capture requires Android 11 or newer.</string>
-    <string name="shizuku_unicast_only">The Shizuku backend currently supports WFAS unicast only. Disable multicast, RTP, HTTP, DLNA and Snapcast.</string>
-    <string name="shizuku_security_off_required">The Shizuku backend currently requires security mode OFF; authentication and encryption are not wired yet.</string>
-    <string name="shizuku_mic_mix_not_ready">Microphone mixing is not supported by the Shizuku backend yet. This session will send internal audio only.</string>
+    <string name="shizuku_unicast_only">Shizuku supports WFAS unicast only. Turn off multicast, RTP, HTTP, DLNA and Snapcast.</string>
+    <string name="shizuku_security_off_required">Shizuku requires security mode to be off. It cannot authenticate or encrypt audio. Use it only on a trusted network.</string>
+    <string name="shizuku_mic_mix_not_ready">Shizuku cannot mix in the microphone. Only system audio will be sent.</string>
     <string name="select_audio_source_first">Select an audio source before starting the server.</string>
 
     <string name="settings_item_keep_connected_title">Receiver stays connected</string>
     <string name="settings_item_keep_connected_desc">Always on. Silence and temporary network loss never end the logical connection; it keeps waiting and reconnecting until you tap Disconnect.</string>
     <string name="settings_group_updates">Updates</string>
     <string name="settings_item_auto_update_title">Check for updates automatically</string>
-    <string name="settings_item_auto_update_desc">On launch, check this project\'s GitHub releases for a newer version.</string>
+    <string name="settings_item_auto_update_desc">Check GitHub for updates on startup.</string>
     <string name="settings_item_check_update_title">Check for updates now</string>
-    <string name="settings_item_check_update_desc">Tap to check this project\'s GitHub releases now.</string>
+    <string name="settings_item_check_update_desc">Check for a new version of AudioBridge.</string>
     <string name="settings_item_check_update_checking">Checking…</string>
     <string name="settings_item_open_shizuku_title">Open Shizuku</string>
     <string name="settings_item_open_shizuku_desc">Start or manage the Shizuku service used for direct system-audio capture.</string>
     <string name="shizuku_not_installed">Shizuku is not installed.</string>
 
-    <string name="shizuku_backend_limit_title">Current Shizuku lab scope</string>
-    <string name="shizuku_backend_limit_desc">Internal audio uses Shizuku by default. Unsupported combinations stop with a clear message and never fall back to screen sharing. WFAS unicast with security off is the currently integrated path.</string>
-    <string name="shizuku_mic_mix_setting_title">Microphone mixing not wired yet</string>
+    <string name="shizuku_backend_limit_title">Sending with Shizuku</string>
+    <string name="shizuku_backend_limit_desc">Use WFAS unicast with security mode off. You can switch to screen sharing in Settings.</string>
+    <string name="shizuku_mic_mix_setting_title">Microphone mixing unavailable</string>
 
     <string name="update_dialog_available_title">Update available</string>
     <string name="update_dialog_available_body">A newer version is ready to download.</string>
@@ -813,12 +813,12 @@
     <string name="update_dialog_close">Close</string>
 
     <string name="shizuku_status_disconnected_waiting">Shizuku audio bridge disconnected; waiting for Shizuku</string>
-    <string name="shizuku_status_stopped_resume">Shizuku stopped; connection intent kept. Restart Shizuku to resume.</string>
-    <string name="shizuku_status_not_running">Shizuku is not running. Start Shizuku, then return to WFAS.</string>
+    <string name="shizuku_status_stopped_resume">Restart Shizuku so AudioBridge can try to reconnect.</string>
+    <string name="shizuku_status_not_running">Start Shizuku, then return to AudioBridge.</string>
     <string name="shizuku_status_version_required">Shizuku v13+ is required for the AudioPolicy bridge.</string>
-    <string name="shizuku_status_permission_denied">Shizuku permission was denied. Grant WFAS access in Shizuku.</string>
+    <string name="shizuku_status_permission_denied">Access denied. Grant AudioBridge access in Shizuku.</string>
     <string name="shizuku_status_waiting_permission">Waiting for Shizuku permission</string>
-    <string name="shizuku_prompt_allow_permission">Please allow WFAS in the Shizuku permission dialog.</string>
+    <string name="shizuku_prompt_allow_permission">Allow AudioBridge access when Shizuku prompts you.</string>
     <string name="shizuku_error_request_permission">Cannot request Shizuku permission: %1$s</string>
     <string name="shizuku_status_starting_bridge">Starting Shizuku audio bridge</string>
     <string name="shizuku_error_bind_service">Cannot bind Shizuku UserService: %1$s</string>

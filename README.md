@@ -1,129 +1,46 @@
-<div align="center">
-
 # AudioBridge
 
-**Android + Desktop 局域网低延迟音频串流**
+[English](README_EN.md) · [下载正式版](https://github.com/mu23XR/AudioBridge/releases/latest) · [所有版本](https://github.com/mu23XR/AudioBridge/releases)
 
-一个统一维护的跨平台音频串流项目。Android 与 Desktop 共用 WFAS 协议，可互相作为发送端或接收端。
+耳机插在电脑上，也能听到平板里的游戏声。你也可以把电脑的声音传到手机上，把手机当作无线音箱。
 
-</div>
+AudioBridge 通过局域网传输声音。两台安卓设备之间也能互传。接收端可以同时听多个音源，分别调节音量。
 
-## 项目状态与协作
+## 下载
 
-- [Open Issues](https://github.com/mu23XR/AudioBridge/issues)：当前 Bug / 功能任务的唯一正式任务列表
-- [Android 稳定性跟踪 #6](https://github.com/mu23XR/AudioBridge/issues/6)：下一稳定版前的阻塞问题
-- [仓库规范化跟踪 #7](https://github.com/mu23XR/AudioBridge/issues/7)：分支保护、CI、发布与治理剩余项
-- [CONTRIBUTING.md](CONTRIBUTING.md)：开发与 PR 规则
-- [SECURITY.md](SECURITY.md)：安全问题报告方式
+| 设备 | 选哪个文件 | 怎么打开 |
+| --- | --- | --- |
+| Android 手机或平板 | 文件名以 `AudioBridge-Android-` 开头的 APK | 安装后打开 AudioBridge |
+| Windows 10 / 11（64 位） | 文件名以 `windows-x86_64.zip` 结尾的压缩包 | 完整解压，运行 `AudioBridge.exe`，无需另装 Java |
 
-聊天记录不是任务真源；未解决工作应记录在 GitHub Issues。
+安卓正式版和测试版可以同时安装，设置和权限各自独立。测试版 APK 的文件名里会有 `Preview`。
 
-## 仓库结构
+## 把平板的声音传到电脑
 
-| 目录 | 内容 |
-| --- | --- |
-| `android/` | Android 客户端/发送端，支持 Shizuku 系统音频桥、MediaProjection 兼容路线、WFAS/RTP/HTTP/DLNA/Snapcast |
-| `desktop/` | Desktop 客户端/发送端，基于 Kotlin + Compose Desktop，包含 Windows 原生系统音频抓取引擎 |
-| `WFAS_PROTOCOL.md` | Android 与 Desktop 共用的 WFAS 协议规范 |
+1. 两台设备连到同一个局域网。电脑可以接网线。
+2. 在平板上启动 Shizuku，打开 AudioBridge，按提示授权。只想用电脑耳机听，就选「仅远程播放」。想让平板也出声，就选「允许本机播放」。
+3. 在平板上点「发送」。在电脑上选「接收」，点列表里的平板名称。
 
-## 当前重点
+如果声音从电脑传到手机，就在电脑上点「发送」，手机上点「接收」。只接收声音时，手机无需安装 Shizuku。
 
-### Android
+两端都用 AudioBridge 时，保留默认的 WFAS 单播即可。Shizuku 发送不支持认证和加密，请在可信的局域网内使用。要连接 VLC、浏览器或网络音箱，可在支持的发送模式下选用 RTP、HTTP、DLNA 或 Snapcast。
 
-- Android ↔ Android 低延迟 WFAS 音频
-- Shizuku 无 Root 系统音频抓取
-- HyperOS / Redmi 兼容处理
-- 临时断网自动恢复
-- 静音不误断
-- 手动退出/清后台时真正断开
-- 发送端与接收端独立音量控制
+## 常见问题
 
-### Desktop
+**找不到发送设备？** 在接收端输入发送页显示的 IP 地址和端口。换过热点的话，先核对地址有没有变。有些热点会限制设备之间的连接。
 
-Desktop 代码已经并入本仓库，后续在这里直接维护，不再拆成另一个项目。
+**音乐能传，游戏还在平板上响？** 安卓版从 2.0.3 开始会优先同时抓取游戏和媒体声音。切换播放方式前先停止发送，改好后重新发送。部分设备或应用会限制音频抓取。
 
-第一阶段以 **Windows 10/11 x64** 为主要目标：
+**听起来断断续续？** 先试接收端的「自适应」。如果手动设置延迟，可以把数值稍微调高再重连。缓冲时间越长，声音通常越连贯，但也会晚一点听到。
 
-- PC → Android：抓取 Windows 系统音频并通过 WFAS 发送
-- Android → PC：PC 作为接收端直接播放
-- 自动发现
-- 本机继续播放
-- 独立音量
-- 断网自动恢复
-- Windows 托盘
-- 中文界面
-- 便携包 / Windows 可执行发行包
+## 开发与反馈
 
-原 Desktop 工程同时保留 Linux 与 macOS 架构，后续可以继续同步维护。
+[Android 构建指南](android/README.md) · [Windows 构建指南](desktop/README.md) · [WFAS 协议](WFAS_PROTOCOL.md) · [参与开发](CONTRIBUTING.md)
 
-## 共用协议
+[反馈问题](https://github.com/mu23XR/AudioBridge/issues)时，请写明两台设备的型号、系统和应用版本，哪台发送、哪台接收，以及出问题时正在用什么应用。安全问题请按[安全报告说明](SECURITY.md)提交。
 
-两端以根目录的 [WFAS_PROTOCOL.md](WFAS_PROTOCOL.md) 为共同协议规范。
+## 致谢与许可
 
-当前协议核心包括：
+AudioBridge 的部分代码来自 Marco Morosi 的 WiFi Audio Streaming 项目。感谢原作者的工作。
 
-- WFAS v2
-- UDP PCM
-- 单播 / 组播
-- 设备发现
-- PING / PONG 保活
-- 序号与 sample position
-- 可选认证与 ChaCha20-Poly1305 加密
-
-协议兼容性修改应同时检查 Android 与 Desktop。
-
-## 统一发布
-
-Android 与 Windows Desktop 共用同一个 GitHub Releases 页面。
-
-创建严格的 `vMAJOR.MINOR.PATCH` 标签（例如 `v1.4.0`）后，统一发布流水线会：
-
-1. 运行 Android 单元测试并构建带固定签名的 APK。
-2. 构建 Windows Desktop 便携 ZIP。
-3. 使用同一个版本号生成两端产物。
-4. 将 APK 与 Windows ZIP 一起发布到同一个 GitHub Release。
-
-这样 Android 与 Desktop 的应用内更新检查都会指向同一个版本源。
-
-## 构建
-
-### Android
-
-```bash
-cd android
-./gradlew :app:assembleDebug
-```
-
-### Desktop
-
-```bash
-cd desktop
-./gradlew createReleaseDistributable
-```
-
-Windows:
-
-```powershell
-cd desktop
-.\gradlew.bat createReleaseDistributable packagePortableArchives
-```
-
-## 项目历史
-
-AudioBridge 早期代码和设计曾参考并演进自 Marco Morosi 的开源 **WiFi Audio Streaming** 项目。
-
-当前仓库已经作为独立的 AudioBridge 项目维护：Android Shizuku 音频路线、Desktop 客户端、包名、签名、发布、Issue/CI 和产品入口均由本仓库独立维护。
-
-原始版权/许可证声明和第三方许可文本按许可证要求保留在源码及许可证文件中；原项目的赞助、下载和产品入口不属于 AudioBridge 的运行界面。
-
-## License
-
-本项目继续遵循 **European Union Public Licence v1.2 (EUPL v1.2)**。各子项目中的第三方组件仍遵循各自许可证。
-
-## 2.0.1 正式版
-
-Android 与 Windows 统一使用 2.0.1，从同一确定源码经根发布流程构建；下载及升级说明见 [2.0.1 发行说明](docs/releases/2.0.1.md)。包含多源接收、自适应／手动整数延迟、每源音量与可选远端音量同步，以及最新 test21 Android 与 vpn.9 PC 的恢复修正。
-
-正式 Android 包名 `io.github.mu23xr.audiobridge`，独立测试包为 `.test`，开发包为 `.debug`。正式版可与测试版共存，权限和数据各自独立。子目录旧 README 中“测试包统一正式包名”的描述不适用于新的独立测试身份。Windows 正式版同样与测试版配置隔离。
-
-发布包含 Android APK、Windows x64 ZIP／TAR.GZ、统一源码提交、provenance 和 SHA256SUMS。签名沿用 test16／1.3.1 永久身份。正式发布不代表所有厂商设备过夜和所有 VPN 配置均已验收，已知限制与持续跟踪的问题见发行说明。
+[项目许可证 · EUPL 1.2](LICENSE.md) · [Android 第三方许可](android/THIRD_PARTY_LICENSES.md) · [桌面端第三方许可](desktop/THIRD_PARTY_LICENSES.md)
