@@ -17,6 +17,23 @@ SPEC.loader.exec_module(native)
 
 
 class AndroidNativeResultTest(unittest.TestCase):
+    def test_settle_after_install_before_one_uninterrupted_suite(self):
+        runner = native.Acceptance(SimpleNamespace())
+        calls = []
+        with tempfile.TemporaryDirectory() as tmp:
+            runner.output = Path(tmp)
+            def adb(label, *args, **kwargs):
+                calls.append(label)
+                return self.output().encode()
+            def monitor(action):
+                calls.append("monitor")
+                return action()
+            with patch.object(runner, "adb", adb), patch.object(runner, "with_live_audio", monitor), \
+                    patch.object(native.time, "sleep", lambda seconds: calls.append(seconds)):
+                runner.test()
+        self.assertEqual(calls, ["install-debug", "install-tests", "notifications", 90,
+                                 "monitor", "instrumentation"])
+
     def setUp(self):
         self.events = []
         for class_name, count in native.CLASSES.items():

@@ -325,6 +325,9 @@ class Acceptance:
         self.adb("install-debug", "install", "-r", "-t", str(ROOT / "android/app/build/outputs/apk/debug/app-debug.apk"), timeout=90)
         self.adb("install-tests", "install", "-r", "-t", str(ROOT / "android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"), timeout=90)
         self.adb("notifications", "shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+        # A fresh AVD still runs first-boot work after sys.boot_completed.
+        # Settle before instrumentation, never inside a measured audio phase.
+        time.sleep(90)
         output = self.with_live_audio(lambda: self.adb(
             "instrumentation", "shell", "am", "instrument", "-w", "-r",
             "-e", "allowPlayoutFixture", "true", "-e", "class", ",".join(CLASSES), RUNNER, timeout=360)
