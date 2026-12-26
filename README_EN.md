@@ -22,7 +22,7 @@ The receiver can mix audio from multiple devices, each with its own volume contr
 ## Troubleshooting
 
 - **Changed networks?** Check the sender address again. Some hotspots block connections between devices.
-- **Music reaches the PC but games play on the tablet?** Android 2.0.3 tries to capture both game and media audio first. Stop sending before changing the playback mode. Some apps and devices restrict capture.
+- **Music reaches the PC but games play on the tablet?** Android 2.0.4 tries to capture both game and media audio first. Stop sending before changing the playback mode. Some apps and devices restrict capture.
 - **Choppy playback?** Try adaptive buffering on the receiver. For manual buffering, raise the delay a little and reconnect.
 
 ## Development and support

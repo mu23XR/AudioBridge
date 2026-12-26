@@ -28,7 +28,8 @@ class AndroidNativeResultTest(unittest.TestCase):
             def monitor(action):
                 calls.append("monitor")
                 return action()
-            with patch.object(runner, "adb", adb), patch.object(runner, "with_live_audio", monitor), \
+            with patch("builtins.print"), patch.object(runner, "adb", adb), \
+                    patch.object(runner, "with_live_audio", monitor), \
                     patch.object(native.time, "sleep", lambda seconds: calls.append(seconds)):
                 runner.test()
         self.assertEqual(calls, ["install-debug", "install-tests", "notifications", 90,
